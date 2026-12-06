@@ -1,6 +1,6 @@
-# Development journey: [your game title] API
+# Development journey: Detective Quiz API
 
-Student: [your name] · Section: [3-1 or 3-2] · Group: [group name]
+Student: Adeline D. Rodriguez · Section: 3-2 · Group: Team 3
 
 One entry per milestone, written the week you did it. Newest at the bottom.
 
