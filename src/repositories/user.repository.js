@@ -13,6 +13,10 @@ function findById(userId) {
   return User.findByPk(userId);
 }
 
+function findByEmail(email) {
+  return User.findOne({ where: { email } });
+}
+
 function findAll() {
   return User.findAll({ order: [['user_id', 'ASC']] });
 }
@@ -25,4 +29,4 @@ function update(user, changes) {
   return user.update(changes);
 }
 
-module.exports = { findBySchoolId, findForLogin, findById, findAll, create, update };
+module.exports = { findBySchoolId, findByEmail, findForLogin, findById, findAll, create, update };
