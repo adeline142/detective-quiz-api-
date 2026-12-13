@@ -90,3 +90,17 @@ A player completed the game when they answered every question, even if some answ
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Demo accounts
+
+After npm run db:reset, these accounts exist. They all share the demo password Passw0rd!demo.
+
+| School ID | Role | Used for |
+|-----------|------|----------|
+| 2023-0001 | HOST | main host in the Postman collection |
+| 2023-0002 | HOST | a second host, to test that hosts cannot touch each other's sets |
+| 2023-0003 | ADMIN | lists accounts and changes roles |
+| 2023-0004 | PLAYER | joins games |
+| 2023-0005 | PLAYER | a fresh player with no seat yet |
+
+This password is for the demo database only. Real accounts register through POST /auth/register and always start as PLAYER.
