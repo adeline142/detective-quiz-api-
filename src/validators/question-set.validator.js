@@ -26,7 +26,12 @@ const listRules = [
     .withMessage('q must be 100 characters or less.'),
 ];
 
+const getRules = [
+  ...idParam,
+  query('include').optional().isIn(['questions']).withMessage('include must be: questions.'),
+];
+
 const createRules = [titleRule];
 const updateRules = [...idParam, titleRule];
 
-module.exports = { idParam, listRules, createRules, updateRules };
+module.exports = { idParam, getRules, listRules, createRules, updateRules };

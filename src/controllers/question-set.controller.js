@@ -1,15 +1,21 @@
 const { matchedData } = require('express-validator');
 const questionSetService = require('../services/question-set.service');
 const { envelope } = require('../utils/paginate');
+const { toJson: questionToJson } = require('./question.controller');
 
 function toJson(questionSet) {
-  return {
+  const json = {
     id: questionSet.set_id,
     title: questionSet.title,
     host_id: questionSet.host_id,
     picture: questionSet.picture,
     created_at: questionSet.created_at,
   };
+  
+  if (questionSet.questions) {
+    json.questions = questionSet.questions.map(questionToJson);
+  }
+  return json;
 }
 
 async function list(req, res) {
@@ -21,7 +27,10 @@ async function list(req, res) {
 
 async function get(req, res) {
   const { id } = matchedData(req, { locations: ['params'] });
-  const questionSet = await questionSetService.get(id, req.user);
+  const { include } = matchedData(req, { locations: ['query'] });
+  const questionSet = await questionSetService.get(id, req.user, {
+    include: include === 'questions',
+  });
   res.status(200).json(toJson(questionSet));
 }
 
