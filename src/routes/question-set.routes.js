@@ -3,6 +3,7 @@ const requireUser = require('../middlewares/require-user');
 const validate = require('../middlewares/validate');
 const rules = require('../validators/question-set.validator');
 const controller = require('../controllers/question-set.controller');
+const uploadCover = require('../middlewares/upload-cover');
 
 const router = Router();
 
@@ -14,6 +15,7 @@ router.get('/:id', rules.getRules, validate, controller.get);
 router.patch('/:id', rules.updateRules, validate, controller.update);
 router.delete('/:id', rules.idParam, validate, controller.remove);
 
+router.put('/:id/cover', rules.idParam, validate, uploadCover, controller.uploadCover);
 router.use('/:id/questions', require('./question.routes'));
 
 module.exports = router;

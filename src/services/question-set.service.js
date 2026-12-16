@@ -1,5 +1,13 @@
+const fs = require('fs');
+const path = require('path');
 const questionSetRepository = require('../repositories/question-set.repository');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
+
+const COVER_DIR = path.join(__dirname, '..', '..', 'uploads', 'covers');
+
+function removeFile(filename) {
+  return fs.promises.unlink(path.join(COVER_DIR, filename)).catch(() => {});
+}
 
 async function findOrFail(id) {
   const questionSet = await questionSetRepository.findById(id);
@@ -25,7 +33,10 @@ async function findOwned(id, user) {
 async function assertNotInUse(questionSet) {
   const games = await questionSetRepository.countGames(questionSet.set_id);
   if (games > 0) {
-    throw conflict('QUESTION_SET_IN_USE', 'A game already uses this question set, so it cannot be changed.');
+    throw conflict(
+      'QUESTION_SET_IN_USE',
+      'A game already uses this question set, so it cannot be changed.'
+    );
   }
 }
 
@@ -57,4 +68,19 @@ async function remove(id, user) {
   return questionSetRepository.remove(questionSet);
 }
 
-module.exports = { list, get, create, update, remove, findOwned, assertNotInUse };
+
+async function setCover(id, filename, user) {
+  let questionSet;
+  try {
+    questionSet = await findOwned(id, user);
+  } catch (error) {
+    await removeFile(filename);
+    throw error;
+  }
+  const oldFilename = questionSet.picture;
+  await questionSetRepository.update(questionSet, { picture: filename });
+  if (oldFilename) await removeFile(oldFilename);
+  return questionSet;
+}
+
+module.exports = { list, get, create, update, remove, setCover, findOwned, assertNotInUse };

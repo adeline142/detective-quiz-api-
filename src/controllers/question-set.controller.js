@@ -8,7 +8,7 @@ function toJson(questionSet) {
     id: questionSet.set_id,
     title: questionSet.title,
     host_id: questionSet.host_id,
-    picture: questionSet.picture,
+    picture: questionSet.picture ? '/uploads/covers/' + questionSet.picture : null,
     created_at: questionSet.created_at,
   };
   
@@ -53,4 +53,10 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { list, get, create, update, remove, toJson };
+async function uploadCover(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const questionSet = await questionSetService.setCover(id, req.file.filename, req.user);
+  res.status(200).json(toJson(questionSet));
+}
+
+module.exports = { list, get, create, update, remove, uploadCover, toJson };
