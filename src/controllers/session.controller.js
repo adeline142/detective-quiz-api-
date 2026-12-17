@@ -1,4 +1,3 @@
-// Reads the request, calls ONE service, picks the status.
 const { matchedData } = require('express-validator');
 const sessionService = require('../services/session.service');
 
@@ -7,6 +6,8 @@ function toJson(session) {
     code: session.session_code,
     status: sessionService.normalize(session.status),
     max_players: session.max_players,
+    set_id: session.set_id,
+    current_position: session.current_position,
     started_at: session.started_at,
     ended_at: session.ended_at,
   };
@@ -26,8 +27,11 @@ async function get(req, res) {
 
 async function changeStatus(req, res) {
   const { code } = matchedData(req, { locations: ['params'] });
-  const { status } = matchedData(req, { locations: ['body'] });
-  const session = await sessionService.changeStatus(code, status);
+  const { status, current_position: position } = matchedData(req, { locations: ['body'] });
+  const session =
+    position !== undefined
+      ? await sessionService.advance(code, position)
+      : await sessionService.changeStatus(code, status);
   res.status(200).json(toJson(session));
 }
 

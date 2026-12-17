@@ -16,8 +16,36 @@ I tested it with a Postman request that sends "role": "ADMIN" and checks that th
 - Changes to my design set: The users table now has a password_hash column (60 characters, bcrypt). The endpoint table has five new endpoints. (Data dictionary and endpoint table will be updated in M5/M6.)
 - What I would explain to a classmate: A hash keeps your password safe in the database, because no one can read the real password from it. A token is your proof that you already logged in.
 ## M2 · The question bank
+Dates worked: Dec 16 to Dec 17, 2026 · Time spent: 6 hours
+Goal: Let a host save quiz questions with their choices, and let people list, search and open them in pages.
+What I built: a 'choices' table and new columns on 'questions', 'question_sets' and 'game_sessions'; 'GET /question-sets' with paging, sorting and search; 'GET /question-sets/:id?include=questions'; create, list, edit and delete for questions inside a set; 'PUT /question-sets/:id/cover' to upload a cover picture; a Postman folder "02 Question bank" (the collection now has 123 requests).
+Evidence: https://github.com/adeline142/detective-quiz-api-/pull/5 · be39ff0 (include=questions with eager loading) · 3dcd736 (cover upload with safe file checks) · c04852a (Postman question bank tests)
+Problem I hit: After I added paging, the old Postman test "200 list my question sets" failed with ".map is not a function". Only line I was red in npm run check.
+How I solved it: I read the error and saw that the list is now inside "data" ({ data, meta }), not a plain array like before. My test still treated the response as an array. I changed the test to use .data.map and ran npm run check again. It passed.
+Decision I made and why: A question set that a game is already using cannot be edited or deleted (409 QUESTION_SET_IN_USE). I did this because changing the questions in the middle of a game would break the scores. The cost is that a host must make a new set to change it. I tested it with a Postman request on the locked demo set.
+Changes to my design set: New 'choices' table. 'questions' now has set_id, position, time_limit_seconds and base_points. 'question_sets' has a 'picture' column. 'game_sessions' has set_id. (Data dictionary and endpoint table will be updated in M5/M6.)
+What I would explain to a classmate: Paging means the API sends a small part of a long list at a time, so it stays fast. Saving a question and its choices in one transaction means both are saved or none is, so there is never a question without its answers.
 
 ## M3 · Gameplay
+Dates: Dec 17
+
+Time spent: 5 hours
+
+Goal: Let players play a full game. They read a question, answer it, get points, and see the leaderboard.
+
+What I built: I added an answers table, and current_position and question_started_at for games. Players can read the current question, and the right answer is never sent. Players can answer, and the server gives points and keeps the score. The host moves to the next question with PATCH. There is a leaderboard where equal scores share the same rank. I also added a Postman folder that plays a whole game, and a seed with answers.
+
+Evidence: PR link (I will add it after I open the PR). Commits 10166f9, d583786, 83b2558, a95a6d9, 176c51e, 98eb740.
+
+Problem I hit: After I added the answers table, the check said Every table has seed rows failed, because the answers table was empty.
+
+How I solved it: I looked at my seeders. The finished game used a set with no questions, so I moved it to Case File 1. Then I wrote a new seeder with answers for the three players who finished. The check went green.
+
+Decision: A player is completed when they answered every question of the game. The server sets it when the last answer is saved.
+
+Changes to my design set: I added the answers table. Games now have current_position and question_started_at. A game uses a question set through set_id.
+
+What I would explain to a classmate: When a player answers, the server checks that it is the current question and that the player did not answer it before. Then it saves the answer and adds the points to the score in one transaction, so both happen or neither does.
 
 ## M4 · Automated tests and server preparation
 
