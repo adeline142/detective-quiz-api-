@@ -6,6 +6,7 @@ module.exports = (sequelize, DataTypes) =>
       session_code: { type: DataTypes.STRING(6), allowNull: false, unique: true },
       status: { type: DataTypes.STRING(32), allowNull: false, defaultValue: 'LOBBY' },
       max_players: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 50 },
+          set_id: { type: DataTypes.INTEGER, allowNull: true },
       started_at: { type: DataTypes.DATE, allowNull: true },
       ended_at: { type: DataTypes.DATE, allowNull: true },
     },
