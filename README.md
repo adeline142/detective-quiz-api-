@@ -113,3 +113,12 @@ This password is for the demo database only. Real accounts register through POST
 - Completed: a player is completed when they have answered every question of the game's set. The server sets this by itself when the last answer is saved. This is the value /results reports.
 - Leaderboard: GET /sessions/:code/leaderboard?limit=10 shows the best scores first. Equal scores share a rank (1, 2, 2, 4).
 
+## How to Run the Tests
+
+Run the test suite:
+
+npm test
+
+Run tests with line and branch coverage:
+
+npm run test:coverage

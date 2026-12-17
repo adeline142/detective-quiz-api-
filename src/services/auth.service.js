@@ -1,10 +1,7 @@
-// Business rules for accounts: register and log in.
 const userRepository = require('../repositories/user.repository');
 const passwords = require('../security/password');
 const { conflict, unauthorized } = require('../errors/app-error');
 
-// Everyone who registers by themselves is a PLAYER. The role is never
-// read from the request, so nobody can sign up as ADMIN.
 async function register({ school_id, full_name, email, password }) {
   const cleanEmail = email.toLowerCase();
 
@@ -25,8 +22,6 @@ async function register({ school_id, full_name, email, password }) {
   });
 }
 
-// Same 401 for a wrong password and for an unknown school ID, so nobody
-// can find out which school IDs have accounts.
 async function login({ school_id, password }) {
   const user = await userRepository.findForLogin(school_id);
   const ok = await passwords.matches(password, user ? user.password_hash : null);
