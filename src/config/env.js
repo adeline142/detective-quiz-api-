@@ -1,13 +1,14 @@
-// Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
-const REQUIRED = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
+const REQUIRED = process.env.DATABASE_URL
+  ? ['HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS']
+  : ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
 const missing = REQUIRED.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
   throw new Error(
-    `Missing required .env keys: ${missing.join(', ')}. ` +
-      'Copy .env.example to .env and fill in your own values.'
+    'Missing required .env keys: ${missing.join(', ')}. ' +
+    'Copy .env.example to .env and fill in your own values.'
   );
 }
 
@@ -22,9 +23,13 @@ module.exports = {
   bcryptRounds: 10,
   corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
   db: {
+    url: process.env.DATABASE_URL || null,
+    ssl: process.env.DB_SSL === 'true',
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: process.env.NODE_ENV === 'test'
+      ? '${process.env.DB_NAME}_test'
+      : process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
