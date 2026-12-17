@@ -27,6 +27,25 @@ Changes to my design set: New 'choices' table. 'questions' now has set_id, posit
 What I would explain to a classmate: Paging means the API sends a small part of a long list at a time, so it stays fast. Saving a question and its choices in one transaction means both are saved or none is, so there is never a question without its answers.
 
 ## M3 · Gameplay
+Dates: Dec 17
+
+Time spent: 5 hours
+
+Goal: Let players play a full game. They read a question, answer it, get points, and see the leaderboard.
+
+What I built: I added an answers table, and current_position and question_started_at for games. Players can read the current question, and the right answer is never sent. Players can answer, and the server gives points and keeps the score. The host moves to the next question with PATCH. There is a leaderboard where equal scores share the same rank. I also added a Postman folder that plays a whole game, and a seed with answers.
+
+Evidence: PR link (I will add it after I open the PR). Commits 10166f9, d583786, 83b2558, a95a6d9, 176c51e, 98eb740.
+
+Problem I hit: After I added the answers table, the check said Every table has seed rows failed, because the answers table was empty.
+
+How I solved it: I looked at my seeders. The finished game used a set with no questions, so I moved it to Case File 1. Then I wrote a new seeder with answers for the three players who finished. The check went green.
+
+Decision: A player is completed when they answered every question of the game. The server sets it when the last answer is saved.
+
+Changes to my design set: I added the answers table. Games now have current_position and question_started_at. A game uses a question set through set_id.
+
+What I would explain to a classmate: When a player answers, the server checks that it is the current question and that the player did not answer it before. Then it saves the answer and adds the points to the score in one transaction, so both happen or neither does.
 
 ## M4 · Automated tests and server preparation
 
