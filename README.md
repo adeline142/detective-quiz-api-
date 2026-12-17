@@ -104,3 +104,12 @@ After npm run db:reset, these accounts exist. They all share the demo password P
 | 2023-0005 | PLAYER | a fresh player with no seat yet |
 
 This password is for the demo database only. Real accounts register through POST /auth/register and always start as PLAYER.
+## Gameplay rules (Module 3)
+
+- A game moves LOBBY, then RUNNING, then CLOSED. When the host starts it, question 1 is current. The host moves on with PATCH /sessions/:code and the body { "current_position": 2 }. Only the next question is allowed.
+- Players read the current question with GET /sessions/:code/question. The correct answer is never sent.
+- Players answer with POST /sessions/:code/answers. One answer per player per question. A second try answers 409 ALREADY_ANSWERED.
+- Points: a wrong answer gives 0. A right answer gives round(base_points x (1 - elapsed / (2 x time_limit))). The time is measured by the server from the moment the question became current. A right answer always gives between half and all of the base points.
+- Completed: a player is completed when they have answered every question of the game's set. The server sets this by itself when the last answer is saved. This is the value /results reports.
+- Leaderboard: GET /sessions/:code/leaderboard?limit=10 shows the best scores first. Equal scores share a rank (1, 2, 2, 4).
+
