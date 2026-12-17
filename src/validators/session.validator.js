@@ -1,4 +1,3 @@
-// What a well-formed request looks like. Never asks the database.
 const { body, param } = require('express-validator');
 
 const codeParam = [
@@ -13,16 +12,33 @@ const createRules = [
     .isInt({ min: 1, max: 100 })
     .withMessage('max_players must be a whole number from 1 to 100.')
     .toInt(),
+  body('set_id')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('set_id must be a whole number.')
+    .toInt(),
 ];
+
 
 const statusRules = [
   ...codeParam,
   body('status')
-    .exists()
-    .withMessage('status is required.')
-    .bail()
+    .optional()
     .isIn(['RUNNING', 'CLOSED'])
     .withMessage('status must be RUNNING or CLOSED.'),
+  body('current_position')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('current_position must be a whole number from 1.')
+    .toInt(),
+  body().custom((value, { req }) => {
+    const hasStatus = req.body.status !== undefined;
+    const hasPosition = req.body.current_position !== undefined;
+    if (hasStatus === hasPosition) {
+      throw new Error('send either status or current_position, not both and not neither.');
+    }
+    return true;
+  }),
 ];
 
 const joinRules = [
