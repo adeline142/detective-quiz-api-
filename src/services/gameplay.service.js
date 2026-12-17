@@ -1,6 +1,8 @@
+const { UniqueConstraintError } = require('sequelize');
 const sessionService = require('./session.service');
 const gameplayRepository = require('../repositories/gameplay.repository');
-const { forbidden, notFound, conflict } = require('../errors/app-error');
+const { pointsFor } = require('../utils/scoring');
+const { badRequest, forbidden, notFound, conflict } = require('../errors/app-error');
 
 
 async function findRunningGame(code) {
@@ -27,4 +29,47 @@ async function getCurrentQuestion(code, user) {
   return { session, question, total };
 }
 
-module.exports = { findRunningGame, getCurrentQuestion };
+async function submitAnswer(code, user, input) {
+  const session = await findRunningGame(code);
+
+  const seat = await gameplayRepository.findSeat(session.game_session_id, user.user_id);
+  if (!seat) throw forbidden('You are not seated in this game.');
+
+  const question = await gameplayRepository.findQuestionAt(session.set_id, session.current_position);
+  if (!question || question.question_id !== input.questionId) {
+    throw conflict('NOT_CURRENT_QUESTION', 'That is not the question the game is on.');
+  }
+
+  const choice = question.choices.find((item) => item.choice_id === input.choiceId);
+  if (!choice) {
+    throw badRequest('INVALID_CHOICE', 'That choice does not belong to this question.');
+  }
+
+  const already = await gameplayRepository.findAnswer(seat.seat_id, question.question_id);
+  if (already) throw conflict('ALREADY_ANSWERED', 'You already answered this question.');
+
+  const elapsedMs = Date.now() - new Date(session.question_started_at).getTime();
+  const points = pointsFor(question, choice.is_correct, elapsedMs);
+  const total = await gameplayRepository.countQuestions(session.set_id);
+
+  try {
+    const saved = await gameplayRepository.recordAnswer({
+      seat,
+      question,
+      choice,
+      isCorrect: choice.is_correct,
+      elapsedMs,
+      points,
+      total,
+    });
+    return { correct: choice.is_correct, points, score: saved.score, completed: saved.completed };
+  } catch (error) {
+    
+    if (error instanceof UniqueConstraintError) {
+      throw conflict('ALREADY_ANSWERED', 'You already answered this question.');
+    }
+    throw error;
+  }
+}
+
+module.exports = { findRunningGame, getCurrentQuestion, submitAnswer };

@@ -23,4 +23,14 @@ async function getQuestion(req, res) {
   });
 }
 
-module.exports = { getQuestion };
+async function submitAnswer(req, res) {
+  const { code } = matchedData(req, { locations: ['params'] });
+  const body = matchedData(req, { locations: ['body'] });
+  const result = await gameplayService.submitAnswer(code, req.user, {
+    questionId: body.question_id,
+    choiceId: body.choice_id,
+  });
+  res.status(201).json(result);
+}
+
+module.exports = { getQuestion, submitAnswer };
