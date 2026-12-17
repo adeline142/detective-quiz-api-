@@ -24,13 +24,16 @@ const CHOICES = {
 module.exports = {
   async up(queryInterface) {
     const db = queryInterface.sequelize;
-    const [sets] = await db.query('SELECT set_id FROM question_sets ORDER BY set_id LIMIT 1');
+    const [sets] = await db.query(
+      'SELECT set_id, host_id FROM question_sets ORDER BY set_id LIMIT 1'
+    );
     if (sets.length === 0) throw new Error('Seed the question sets first.');
+    const first = sets[0];
 
     
     await db.query(
       'UPDATE questions SET set_id = :setId, position = question_id WHERE set_id IS NULL',
-      { replacements: { setId: sets[0].set_id } }
+      { replacements: { setId: first.set_id } }
     );
 
     const now = new Date();
@@ -48,6 +51,16 @@ module.exports = {
       });
     }
     await queryInterface.bulkInsert('choices', rows);
+
+    
+    const [locked] = await db.query(
+      "INSERT INTO question_sets (host_id, title) VALUES (:hostId, 'Case File 2: Locked Case') RETURNING set_id",
+      { replacements: { hostId: first.host_id } }
+    );
+    await db.query(
+      'UPDATE game_sessions SET set_id = :lockedId WHERE game_session_id = (SELECT MIN(game_session_id) FROM game_sessions)',
+      { replacements: { lockedId: locked[0].set_id } }
+    );
   },
 
   async down(queryInterface) {
