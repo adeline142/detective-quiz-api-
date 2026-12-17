@@ -48,7 +48,23 @@ Changes to my design set: I added the answers table. Games now have current_posi
 What I would explain to a classmate: When a player answers, the server checks that it is the current question and that the player did not answer it before. Then it saves the answer and adds the points to the score in one transaction, so both happen or neither does.
 
 ## M4 · Automated tests and server preparation
+Time spent: 3 hours
 
+Goal: Reach at least 15 passing automated tests and 60%+ line coverage for M4, document how to run tests in README.md, and record the M4 development journey entry.
+
+What I built: Added unit tests for auth, player, session, question-set, and gameplay services, reached 29 passing tests across 7 test suites with 60.89% line coverage on All files, and added test execution instructions to README.md.
+
+Evidence: PR link (I will add it after opening the PR). Commits c899a17 (and follow-up M4 journey commit).
+
+Problem I hit: My player service test threw a ReferenceError from a stray word at the end of the file, and initial line coverage sat below 60% before adding service unit tests.
+
+How I solved it: Removed the stray line in player.service.test.js and added unit tests covering session, auth, and gameplay services, bringing line coverage to 60.89%.
+
+Decision: Mocked repository and helper modules in service unit tests so business logic and error branches run fast and deterministically.
+
+Changes to my design set: Added unit test files under tests/unit/ and documented npm test and npm run test:coverage in README.md.
+
+What I would explain to a classmate: Unit tests verify service rules and error codes by mocking repositories so we can test invalid choices, duplicate accounts, and session states without relying on live database state for every branch.
 
 ## M5 · API documentation and deployment
 
