@@ -1,5 +1,3 @@
-// UNIT tests for the ranking rule of Hub Contract rule 7. rankPlayers is a pure
-// function: no database, no fakes needed.
 const { rankPlayers } = require('../../src/services/results.service');
 
 const p = (nickname, score, completed = true) => ({ nickname, score, completed });

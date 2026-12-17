@@ -41,7 +41,7 @@ async function create(data) {
     try {
       return await sessionRepository.create({ ...data, session_code: code, status: 'LOBBY' });
     } catch (error) {
-      if (error instanceof UniqueConstraintError) continue; // two games chose the same code
+      if (error instanceof UniqueConstraintError) continue; 
       throw error;
     }
   }
