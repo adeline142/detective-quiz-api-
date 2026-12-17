@@ -1,4 +1,4 @@
-const { Question, Choice, QuestionSet } = require('../models');
+const { Question, Choice, QuestionSet, Seat } = require('../models');
 
 function findSet(setId) {
   return QuestionSet.findByPk(setId);
@@ -16,4 +16,8 @@ function findQuestionAt(setId, position) {
   });
 }
 
-module.exports = { findSet, countQuestions, findQuestionAt };
+function findSeat(gameSessionId, userId) {
+  return Seat.findOne({ where: { game: gameSessionId, user_id: userId } });
+}
+
+module.exports = { findSet, countQuestions, findQuestionAt, findSeat };
