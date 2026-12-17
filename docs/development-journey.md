@@ -16,6 +16,15 @@ I tested it with a Postman request that sends "role": "ADMIN" and checks that th
 - Changes to my design set: The users table now has a password_hash column (60 characters, bcrypt). The endpoint table has five new endpoints. (Data dictionary and endpoint table will be updated in M5/M6.)
 - What I would explain to a classmate: A hash keeps your password safe in the database, because no one can read the real password from it. A token is your proof that you already logged in.
 ## M2 · The question bank
+Dates worked: Dec 16 to Dec 17, 2026 · Time spent: 6 hours
+Goal: Let a host save quiz questions with their choices, and let people list, search and open them in pages.
+What I built: a 'choices' table and new columns on 'questions', 'question_sets' and 'game_sessions'; 'GET /question-sets' with paging, sorting and search; 'GET /question-sets/:id?include=questions'; create, list, edit and delete for questions inside a set; 'PUT /question-sets/:id/cover' to upload a cover picture; a Postman folder "02 Question bank" (the collection now has 123 requests).
+Evidence: https://github.com/adeline142/detective-quiz-api-/pull/5 · be39ff0 (include=questions with eager loading) · 3dcd736 (cover upload with safe file checks) · c04852a (Postman question bank tests)
+Problem I hit: After I added paging, the old Postman test "200 list my question sets" failed with ".map is not a function". Only line I was red in npm run check.
+How I solved it: I read the error and saw that the list is now inside "data" ({ data, meta }), not a plain array like before. My test still treated the response as an array. I changed the test to use .data.map and ran npm run check again. It passed.
+Decision I made and why: A question set that a game is already using cannot be edited or deleted (409 QUESTION_SET_IN_USE). I did this because changing the questions in the middle of a game would break the scores. The cost is that a host must make a new set to change it. I tested it with a Postman request on the locked demo set.
+Changes to my design set: New 'choices' table. 'questions' now has set_id, position, time_limit_seconds and base_points. 'question_sets' has a 'picture' column. 'game_sessions' has set_id. (Data dictionary and endpoint table will be updated in M5/M6.)
+What I would explain to a classmate: Paging means the API sends a small part of a long list at a time, so it stays fast. Saving a question and its choices in one transaction means both are saved or none is, so there is never a question without its answers.
 
 ## M3 · Gameplay
 
